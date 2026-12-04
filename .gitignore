@@ -1,0 +1,25 @@
+# Secretos y variables de entorno (NUNCA subir a Git ni entregar)
+.env
+.env.local
+.env.*.local
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Archivos de sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Archivos temporales de Excel
+~$*.xlsx
+~$*.xls

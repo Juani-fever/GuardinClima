@@ -1,0 +1,21 @@
+NombreDeUsuario,Ciudad,Fecha_Hora,Temperatura_C,Condicion_Clima,Humedad_Porcentaje,Viento_kmh
+ana_itba,Buenos Aires,2026-11-28 08:30:00,18.5,cielo claro,68.0,14.4
+lucas_data,Buenos Aires,2026-11-28 14:00:00,25.2,cielo claro,48.0,18.0
+sofia_cloud,Buenos Aires,2026-11-29 09:00:00,20.1,algo de nubes,62.0,16.2
+ana_itba,Buenos Aires,2026-11-29 18:30:00,22.8,nubes dispersas,58.0,21.6
+lucas_data,Buenos Aires,2026-11-30 11:15:00,19.4,lluvia ligera,82.0,25.2
+sofia_cloud,Buenos Aires,2026-12-01 15:45:00,23.7,muy nuboso,66.0,19.8
+ana_itba,Buenos Aires,2026-12-02 10:00:00,24.6,cielo claro,54.0,15.1
+ana_itba,Córdoba,2026-11-28 12:00:00,27.3,cielo claro,42.0,12.6
+lucas_data,Córdoba,2026-11-29 16:00:00,29.8,algo de nubes,38.0,14.0
+sofia_cloud,Córdoba,2026-11-30 20:00:00,21.5,tormenta ligera,76.0,28.8
+ana_itba,Córdoba,2026-12-01 11:00:00,25.0,cielo claro,46.0,11.5
+lucas_data,Mendoza,2026-11-29 10:30:00,26.4,cielo claro,30.0,9.4
+sofia_cloud,Mendoza,2026-11-30 17:00:00,30.1,cielo claro,25.0,13.0
+ana_itba,Mendoza,2026-12-02 09:30:00,24.0,nubes dispersas,34.0,10.8
+sofia_cloud,Ushuaia,2026-11-29 07:45:00,-1.8,nevada ligera,88.0,34.2
+lucas_data,Ushuaia,2026-12-01 13:20:00,3.4,muy nuboso,79.0,31.0
+ana_itba,Bariloche,2026-11-30 08:15:00,6.2,lluvia ligera,84.0,27.4
+sofia_cloud,Bariloche,2026-12-02 12:10:00,11.8,algo de nubes,64.0,20.5
+FeversaniJuanIgnacio,Posadas,2026-12-02 18:51:24,27.7,muy nuboso,57.0,25.9
+FeversaniJuanIgnacio,Rosario,2026-12-03 18:35:09,22.2,cielo claro,37.0,13.0
