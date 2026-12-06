@@ -48,7 +48,7 @@ def filtrar_historial_personal(historial, username, ciudad):
 
 
 def calcular_estadisticas_globales(historial):
-    """Calcula métricas globales, ranking por ciudad, condiciones y serie temporal."""
+    """Calcula métricas globales, ranking por ciudad y distribución de condiciones."""
     if not historial:
         return {
             "total_consultas": 0,
@@ -63,8 +63,6 @@ def calcular_estadisticas_globales(historial):
             "viento_promedio": None,
             "consultas_por_ciudad": [],
             "distribucion_condiciones": [],
-            "ciudad_serie_principal": None,
-            "serie_temporal_ciudad": [],
         }
 
     total = len(historial)
@@ -111,22 +109,6 @@ def calcular_estadisticas_globales(historial):
     reg_min = min(historial, key=lambda r: float(r["Temperatura_C"]))
     reg_max = max(historial, key=lambda r: float(r["Temperatura_C"]))
 
-    clave_top = ranking_ciudades[0]["clave"]
-    ciudad_top = ranking_ciudades[0]["ciudad"]
-    serie = sorted(
-        [
-            {
-                "fecha_hora": str(r["Fecha_Hora"]),
-                "temperatura_c": float(r["Temperatura_C"]),
-                "condicion": str(r["Condicion_Clima"]),
-                "usuario": str(r["NombreDeUsuario"]),
-            }
-            for r in historial
-            if normalizar_texto(str(r["Ciudad"])) == clave_top
-        ],
-        key=lambda x: x["fecha_hora"],
-    )
-
     return {
         "total_consultas": total,
         "usuarios_unicos": usuarios_unicos,
@@ -148,34 +130,4 @@ def calcular_estadisticas_globales(historial):
         "viento_promedio": round(sum(vientos) / total, 1),
         "consultas_por_ciudad": ranking_ciudades,
         "distribucion_condiciones": distribucion,
-        "ciudad_serie_principal": ciudad_top,
-        "serie_temporal_ciudad": serie,
     }
-
-
-def obtener_serie_temporal_ciudad(historial, ciudad):
-    """Obtiene la evolución de temperatura ordenada por fecha para una ciudad."""
-    clave_obj = normalizar_texto(ciudad)
-    if not clave_obj:
-        return None, []
-
-    variantes = Counter()
-    serie = []
-    for fila in historial:
-        ciudad_fila = str(fila.get("Ciudad", "")).strip()
-        if normalizar_texto(ciudad_fila) == clave_obj:
-            variantes[ciudad_fila] += 1
-            serie.append(
-                {
-                    "fecha_hora": str(fila["Fecha_Hora"]),
-                    "temperatura_c": float(fila["Temperatura_C"]),
-                    "condicion": str(fila["Condicion_Clima"]),
-                    "usuario": str(fila["NombreDeUsuario"]),
-                }
-            )
-
-    if not serie:
-        return None, []
-
-    serie.sort(key=lambda x: x["fecha_hora"])
-    return _nombre_mas_usado(variantes), serie

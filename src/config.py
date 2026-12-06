@@ -10,9 +10,6 @@ load_dotenv(dotenv_path=BASE_DIR / ".env", override=False)
 
 USUARIOS_CSV = BASE_DIR / "usuarios_simulados.csv"
 HISTORIAL_CSV = BASE_DIR / "historial_global.csv"
-ENTREGABLES_DIR = BASE_DIR / "entregables"
-EXCEL_GRAFICOS_PATH = ENTREGABLES_DIR / "GuardianClima_Graficos.xlsx"
-PDF_DOCUMENTO_PATH = ENTREGABLES_DIR / "Documento_Proyecto_GuardianClima_ITBA.pdf"
 
 APP_NOMBRE = "GuardianClima ITBA"
 NOMBRE_GRUPO = "Equipo GuardianClima"

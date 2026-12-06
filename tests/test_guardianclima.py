@@ -8,11 +8,8 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import requests
-from openpyxl import load_workbook
 
 import main as app_main
-from scripts import generar_documento_pdf as pdf_script
-from scripts.generar_excel_graficos import generar_excel_desde_csv
 from src import ai_advisor, analytics, config, security, storage, ui, weather_api
 
 
@@ -49,7 +46,7 @@ class TestSecurity(unittest.TestCase):
         self.assertTrue(security.verificar_credencial("Clave!123", "Clave!123"))
         self.assertFalse(security.verificar_credencial("Clave!123", "clave!123"))
 
-    def test_sanitizar_csv_y_ocultar_key(self):
+    def test_sanitizar_csv_ocultar_key_y_hash(self):
         self.assertEqual(security.sanitizar_celda_csv("=SUM(A1:A2)"), "'=SUM(A1:A2)")
         self.assertEqual(security.sanitizar_celda_csv("Buenos\nAires"), "Buenos Aires")
 
@@ -77,6 +74,9 @@ class TestStorage(unittest.TestCase):
             auth_ok, canon = storage.autenticar_usuario("MARIA_ITBA", "Fuerte!2026", ruta=ruta_u)
             self.assertTrue(auth_ok)
             self.assertEqual(canon, "Maria_ITBA")
+
+            auth_bad, _ = storage.autenticar_usuario("Maria_ITBA", "incorrecta", ruta=ruta_u)
+            self.assertFalse(auth_bad)
 
             ruta_bom = Path(tmpdir) / "usuarios_bom.csv"
             with ruta_bom.open("w", encoding="utf-8-sig", newline="") as f:
@@ -130,6 +130,13 @@ class TestAPIs(unittest.TestCase):
         self.assertEqual(datos["viento_kmh"], 18.0)
 
         clave = "SECRETO_OWM_999"
+
+        r401 = MagicMock(status_code=401)
+        r401.raise_for_status.side_effect = requests.exceptions.HTTPError("401", response=r401)
+        with patch("src.weather_api.requests.get", return_value=r401):
+            _, err_401 = weather_api.obtener_clima_actual("Lima", api_key=clave)
+        self.assertIn("401", err_401)
+
         r404 = MagicMock(status_code=404)
         r404.raise_for_status.side_effect = requests.exceptions.HTTPError("404", response=r404)
         with patch("src.weather_api.requests.get", return_value=r404):
@@ -140,7 +147,10 @@ class TestAPIs(unittest.TestCase):
             _, err_to = weather_api.obtener_clima_actual("Lima", api_key=clave)
         self.assertIn("tiempo de espera", err_to)
 
-    def test_ai_advisor_exito_fallback_404_y_error_429(self):
+        _, err_sin_key = weather_api.obtener_clima_actual("Lima", api_key="")
+        self.assertIn("OPENWEATHER_API_KEY", err_sin_key)
+
+    def test_ai_advisor_exito_fallback_404_y_errores(self):
         clima = {
             "ciudad": "Buenos Aires",
             "temperatura_c": 16.5,
@@ -163,15 +173,20 @@ class TestAPIs(unittest.TestCase):
         self.assertIsNone(err)
         self.assertIn("campera impermeable", texto)
 
-        mock_cliente.models.generate_content.side_effect = Exception("429 RESOURCE_EXHAUSTED")
-        with patch.object(ai_advisor, "genai") as mock_genai:
-            mock_genai.Client.return_value = mock_cliente
-            texto, err = ai_advisor.obtener_consejo_vestimenta(clima, api_key="KEY")
+        for msg_err in ("429 RESOURCE_EXHAUSTED", "401 API_KEY_INVALID", "Connection timeout"):
+            mock_cliente.models.generate_content.side_effect = Exception(msg_err)
+            with patch.object(ai_advisor, "genai") as mock_genai:
+                mock_genai.Client.return_value = mock_cliente
+                texto, err = ai_advisor.obtener_consejo_vestimenta(clima, api_key="KEY")
+            self.assertIsNone(texto)
+            self.assertIn("No se pudo generar el consejo con IA en este momento", err)
+
+        texto, err_key = ai_advisor.obtener_consejo_vestimenta(clima, api_key="")
         self.assertIsNone(texto)
-        self.assertIn("No se pudo generar el consejo con IA en este momento", err)
+        self.assertIn("GEMINI_API_KEY", err_key)
 
 
-class TestAnalyticsExcelAndUI(unittest.TestCase):
+class TestAnalyticsAndUI(unittest.TestCase):
     def setUp(self):
         self.historial = [
             {
@@ -201,76 +216,104 @@ class TestAnalyticsExcelAndUI(unittest.TestCase):
                 "Humedad_Porcentaje": 55.0,
                 "Viento_kmh": 18.0,
             },
+            {
+                "NombreDeUsuario": "juan",
+                "Ciudad": "Buenos Aires",
+                "Fecha_Hora": "2026-12-01 15:00:00",
+                "Temperatura_C": 26.0,
+                "Condicion_Clima": "lluvia ligera",
+                "Humedad_Porcentaje": 75.0,
+                "Viento_kmh": 22.0,
+            },
         ]
 
-    def test_analytics_filtrado_y_estadisticas(self):
+    def test_analytics_ciudades_filtrado_y_estadisticas(self):
+        ciudades = analytics.listar_ciudades_usuario(self.historial, "ANA")
+        self.assertEqual(ciudades, ["Córdoba"])
+
         filtrado = analytics.filtrar_historial_personal(self.historial, "ANA", "Cordoba")
         self.assertEqual(len(filtrado), 2)
         self.assertEqual(filtrado[0]["Fecha_Hora"], "2026-12-01 09:00:00")
+        self.assertEqual(filtrado[1]["Fecha_Hora"], "2026-12-01 18:00:00")
+
+        vacio = analytics.calcular_estadisticas_globales([])
+        self.assertEqual(vacio["total_consultas"], 0)
+        self.assertIsNone(vacio["temperatura_promedio"])
 
         stats = analytics.calcular_estadisticas_globales(self.historial)
-        self.assertEqual(stats["total_consultas"], 3)
-        self.assertEqual(stats["ciudades_mas_consultadas"], ["Córdoba"])
-        self.assertEqual(stats["temperatura_promedio"], 21.3)
+        self.assertEqual(stats["total_consultas"], 4)
+        self.assertEqual(stats["max_consultas_ciudad"], 2)
+        self.assertEqual(len(stats["ciudades_mas_consultadas"]), 2)
+        self.assertEqual(stats["temperatura_promedio"], 22.5)
 
-    def test_excel_tres_graficos_y_pdf_existe(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            ruta_csv = Path(tmpdir) / "h.csv"
-            ruta_xlsx = Path(tmpdir) / "g.xlsx"
-            for r in self.historial:
-                storage.guardar_consulta_clima(r, ruta=ruta_csv)
-
-            ok, msg = generar_excel_desde_csv(ruta_csv=ruta_csv, ruta_salida=ruta_xlsx)
-            self.assertTrue(ok, msg)
-
-            wb = load_workbook(ruta_xlsx)
-            self.assertEqual(wb.sheetnames, ["Historial_Global", "Tablas_Resumen", "Graficos"])
-            self.assertIsInstance(wb["Historial_Global"]["D2"].value, (int, float))
-            tipos = [type(c).__name__ for c in wb["Graficos"]._charts]
-            self.assertEqual(tipos, ["BarChart", "LineChart", "PieChart"])
-
-        self.assertTrue(config.PDF_DOCUMENTO_PATH.exists())
-        self.assertNotIn("`", Path(pdf_script.__file__).read_text(encoding="utf-8"))
-
+    def test_ui_pantallas_y_acerca_de(self):
+        stats = analytics.calcular_estadisticas_globales(self.historial)
         buf = io.StringIO()
         with patch("sys.stdout", new=buf):
+            ui.mostrar_clima(
+                {
+                    "ciudad": "Mendoza",
+                    "pais": "AR",
+                    "fecha_hora": "2026-12-06 18:00:00",
+                    "temperatura_c": 24.0,
+                    "sensacion_termica_c": 23.5,
+                    "condicion_clima": "cielo claro",
+                    "humedad_porcentaje": 40,
+                    "viento_kmh": 12.0,
+                }
+            )
+            ui.mostrar_historial(self.historial[:2], "Córdoba")
+            ui.mostrar_estadisticas(stats, config.HISTORIAL_CSV)
+            ui.mostrar_consejo_ia(self.historial[0], "Usá remera liviana.")
             ui.mostrar_acerca_de()
+
+        salida = buf.getvalue()
         for integrante in config.INTEGRANTES:
-            self.assertIn(integrante, buf.getvalue())
+            self.assertIn(integrante, salida)
+        self.assertIn("PBKDF2-HMAC-SHA256", salida)
 
 
 class TestCLIIntegration(unittest.TestCase):
-    def test_flujo_completo_sin_caer_por_ia(self):
+    def test_flujo_completo_acceso_principal_y_reingreso(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             ruta_u = Path(tmpdir) / "usuarios.csv"
             ruta_h = Path(tmpdir) / "historial.csv"
 
             entradas = iter(
                 [
-                    "2",
-                    "cli_user",
-                    "debil",
-                    "1",
-                    "ClimaFuerte!2026",
-                    "1",
-                    "Mendoza",
-                    "",
-                    "2",
-                    "Mendoza",
-                    "",
-                    "3",
-                    "",
-                    "4",
-                    "1",
-                    "",
-                    "6",
-                    "3",
+                    "2",                 # Registrar nuevo usuario
+                    "cli_user",          # Usuario
+                    "debil",             # Clave débil
+                    "1",                 # Escribir otra
+                    "ClimaFuerte!2026",  # Clave válida -> auto-login
+                    "1",                 # Consultar clima
+                    "Mendoza",           # Ciudad
+                    "",                  # Pausa
+                    "2",                 # Mi historial
+                    "Mendoza",           # Ciudad
+                    "",                  # Pausa
+                    "3",                 # Estadísticas globales
+                    "",                  # Pausa
+                    "4",                 # Consejo IA
+                    "1",                 # Usar última consulta
+                    "",                  # Pausa
+                    "5",                 # Acerca de
+                    "",                  # Pausa
+                    "6",                 # Cerrar sesión
+                    "1",                 # Iniciar sesión
+                    "cli_user",          # Usuario
+                    "Incorrecta!1",      # Clave errónea
+                    "1",                 # Reintentar
+                    "cli_user",          # Usuario
+                    "ClimaFuerte!2026",  # Clave correcta
+                    "6",                 # Cerrar sesión
+                    "3",                 # Salir
                 ]
             )
             clima_mock = {
                 "ciudad": "Mendoza",
                 "pais": "AR",
-                "fecha_hora": "2026-12-02 14:00:00",
+                "fecha_hora": "2026-12-06 18:00:00",
                 "temperatura_c": 27.4,
                 "sensacion_termica_c": 27.0,
                 "condicion_clima": "cielo claro",
@@ -294,8 +337,27 @@ class TestCLIIntegration(unittest.TestCase):
             self.assertIn("Tu contraseña no cumple con:", texto)
             self.assertIn("Mendoza", texto)
             self.assertIn("No se pudo generar el consejo con IA en este momento", texto)
+            self.assertIn("Usuario o contraseña incorrectos.", texto)
+            self.assertIn("Bienvenido/a, cli_user.", texto)
             self.assertTrue(storage.usuario_existe("cli_user", ruta=ruta_u))
             self.assertEqual(len(storage.leer_historial(ruta=ruta_h)), 1)
+
+    def test_consejo_ia_con_ultima_en_memoria_y_csv_vacio(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ruta_h = Path(tmpdir) / "historial_vacio.csv"
+            storage.asegurar_archivo_csv(ruta_h, storage.COLUMNAS_HISTORIAL)
+            ultima = {
+                "ciudad": "Rosario",
+                "temperatura_c": 21.0,
+                "condicion_clima": "cielo claro",
+                "humedad_porcentaje": 50.0,
+                "viento_kmh": 11.0,
+            }
+            salida = io.StringIO()
+            with patch("builtins.input", side_effect=["2"]), patch("sys.stdout", new=salida):
+                ret = app_main.pedir_consejo_ia("ana", ultima, ruta_historial=ruta_h)
+            self.assertEqual(ret, ultima)
+            self.assertIn("No tenés consultas guardadas en el archivo CSV", salida.getvalue())
 
 
 if __name__ == "__main__":
