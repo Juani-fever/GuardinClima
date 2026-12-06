@@ -1,6 +1,6 @@
-# GuardianClima ITBA
+# GuardianClima
 
-Aplicación de consola en Python para el Challenge Tecnológico Integrador **GuardianClima ITBA**. Permite registrar usuarios validando contraseñas seguras, consultar el clima actual, guardar un historial compartido en CSV, ver estadísticas globales y pedir consejos de vestimenta usando IA.
+Aplicación de consola en Python para el Challenge Tecnológico Integrador **GuardianClima**. Permite registrar usuarios validando contraseñas seguras, consultar el clima actual, guardar un historial compartido en CSV, ver estadísticas globales y pedir consejos de vestimenta usando IA.
 
 **Grupo:** Equipo GuardianClima  
 **Integrantes:**
@@ -25,7 +25,7 @@ Se utilizan `requests`, `python-dotenv`, `google-genai`, `colorama`, `openpyxl` 
 
 ## Configuración de las API keys
 
-Las claves se cargan desde un archivo `.env` local que no se incluye en la entrega ni se sube al repositorio.
+Las claves se cargan desde un archivo `.env` local.
 
 1. Copiá `.env.example` con el nombre `.env`.
 2. Conseguí tus claves gratuitas:
@@ -44,7 +44,7 @@ python main.py
 ```
 
 ### Menú de Acceso
-1. **Iniciar sesión:** pide usuario y contraseña y los verifica contra `usuarios_simulados.csv` (hasta 3 intentos antes de volver al menú).
+1. **Iniciar sesión:** pide usuario y contraseña y los verifica contra `usuarios_simulados.csv`.
 2. **Registrar nuevo usuario:** valida el nombre de usuario y exige una contraseña segura (mínimo 8 caracteres, mayúscula, minúscula, número, símbolo, sin espacios ni usuario). Si falla, detalla qué faltó y permite generar una sugerencia aleatoria con `secrets`. Al completar el registro entra directo al menú principal.
 3. **Salir:** cierra la aplicación.
 
