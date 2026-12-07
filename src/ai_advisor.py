@@ -1,4 +1,4 @@
-"""Consejos de vestimenta usando Google Gemini (SDK google-genai)."""
+# Consejos de vestimenta usando Google Gemini (SDK google-genai).
 
 from src.config import GEMINI_MODELOS_RESPALDO, obtener_gemini_api_key, obtener_gemini_modelo
 from src.security import ocultar_api_key
@@ -10,7 +10,7 @@ except ImportError:
 
 
 def construir_prompt_vestimenta(datos_clima):
-    """Arma el prompt enviando todos los parámetros climáticos disponibles."""
+    # Arma el prompt enviando todos los parámetros climáticos disponibles.
     ciudad = datos_clima.get("ciudad") or datos_clima.get("Ciudad") or "tu ciudad"
     temp = datos_clima.get("temperatura_c")
     if temp is None:
@@ -65,7 +65,7 @@ def _mensaje_error_ia(exc, api_key):
 
 
 def obtener_consejo_vestimenta(datos_clima, api_key=None, modelo=None):
-    """Pide el consejo de vestimenta a Gemini. Nunca lanza excepciones hacia el menú."""
+    # Pide el consejo de vestimenta a Gemini.
     if genai is None:
         return (
             None,

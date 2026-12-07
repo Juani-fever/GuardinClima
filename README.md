@@ -1,6 +1,6 @@
-# GuardianClima ITBA
+# GuardianClima
 
-Aplicación de consola en Python para el Challenge Tecnológico Integrador **GuardianClima ITBA**. Permite registrar usuarios validando contraseñas seguras, consultar el clima actual de cualquier ciudad, guardar un historial compartido en CSV, ver estadísticas globales de uso y pedir consejos de vestimenta con IA.
+Aplicación de consola en Python para el Challenge Tecnológico Integrador **GuardianClima**. Permite registrar usuarios validando contraseñas seguras, consultar el clima actual de cualquier ciudad, guardar un historial compartido en CSV, ver estadísticas globales de uso y pedir consejos de vestimenta con IA.
 
 **Grupo:** Equipo GuardianClima  
 **Integrantes:**

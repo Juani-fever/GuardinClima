@@ -1,4 +1,4 @@
-"""Validaciones de seguridad, generación de contraseñas y protección de datos."""
+# Validaciones de seguridad, generación de contraseñas y protección de datos.
 
 import hashlib
 import hmac
@@ -29,7 +29,7 @@ CONTRASENAS_COMUNES = {
 
 
 def validar_nombre_usuario(username):
-    """Verifica que el usuario tenga entre 3 y 30 caracteres válidos para CSV."""
+    # Verifica que el usuario tenga entre 3 y 30 caracteres válidos para CSV.
     if not isinstance(username, str) or not username.strip():
         return False, "El nombre de usuario no puede estar vacío."
 
@@ -47,7 +47,7 @@ def validar_nombre_usuario(username):
 
 
 def validar_contrasena(password, username=""):
-    """Valida una contraseña según 5 criterios principales y reglas básicas de higiene."""
+    # Valida una contraseña según los criterios de seguridad definidos.
     if not isinstance(password, str):
         password = ""
 
@@ -113,7 +113,7 @@ def validar_contrasena(password, username=""):
 
 
 def generar_sugerencia_contrasena(longitud=12, username=""):
-    """Genera una contraseña aleatoria segura usando secrets."""
+    # Genera una contraseña aleatoria segura usando secrets.
     largo = max(int(longitud), 12)
     alfabeto = string.ascii_uppercase + string.ascii_lowercase + string.digits + _ESPECIALES_SUGERENCIA
 
@@ -135,14 +135,14 @@ def generar_sugerencia_contrasena(longitud=12, username=""):
 
 
 def verificar_credencial(ingresada, almacenada):
-    """Compara dos claves de forma segura con hmac.compare_digest."""
+    # Compara dos claves de forma segura con hmac.compare_digest.
     if not isinstance(ingresada, str) or not isinstance(almacenada, str):
         return False
     return hmac.compare_digest(ingresada.encode("utf-8"), almacenada.encode("utf-8"))
 
 
 def sanitizar_celda_csv(valor):
-    """Evita saltos de línea y prefijos que Excel interpreta como fórmulas."""
+    # Evita saltos de línea y prefijos que Excel interpreta como fórmulas.
     texto = str(valor).replace("\r", " ").replace("\n", " ").strip()
     if texto.startswith(_PREFIJOS_FORMULA):
         return f"'{texto}"
@@ -150,7 +150,7 @@ def sanitizar_celda_csv(valor):
 
 
 def ocultar_api_key(texto, api_key):
-    """Reemplaza la API key por [OCULTA] si aparece dentro de un mensaje de error."""
+    # Reemplaza la API key por [OCULTA] si aparece dentro de un mensaje de error.
     resultado = str(texto)
     if api_key and len(api_key.strip()) >= 4:
         resultado = resultado.replace(api_key.strip(), "[OCULTA]")
@@ -158,7 +158,7 @@ def ocultar_api_key(texto, api_key):
 
 
 def ejemplo_hash_con_sal(texto_demo):
-    """Ejemplo real de hashing con sal (PBKDF2-HMAC-SHA256) para mostrar en Acerca de."""
+    # Ejemplo real de hashing con sal (PBKDF2-HMAC-SHA256) para mostrar en Acerca de.
     iteraciones = 100_000
     salt_hex = secrets.token_hex(16)
     hash_bytes = hashlib.pbkdf2_hmac(

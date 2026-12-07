@@ -1,4 +1,4 @@
-"""Consultas de clima actual usando la API de OpenWeatherMap."""
+# Consultas de clima actual usando la API de OpenWeatherMap.
 
 from datetime import datetime
 
@@ -9,7 +9,7 @@ from src.security import ocultar_api_key
 
 
 def obtener_clima_actual(ciudad, api_key=None):
-    """Obtiene el clima actual de una ciudad. Retorna (datos, None) o (None, error)."""
+    # Obtiene el clima actual de una ciudad. Retorna (datos, None) o (None, error).
     ciudad_limpia = (ciudad or "").strip()
     if not ciudad_limpia:
         return None, "Tenés que ingresar el nombre de una ciudad."

@@ -1,4 +1,4 @@
-"""Análisis de historial personal y estadísticas globales sobre historial_global.csv."""
+# Análisis de historial personal y estadísticas globales sobre historial_global.csv.
 
 from collections import Counter
 
@@ -6,7 +6,7 @@ _TABLA_TILDES = str.maketrans("áéíóúüÁÉÍÓÚÜ", "aeiouuAEIOUU")
 
 
 def normalizar_texto(texto):
-    """Pasa a minúsculas, saca tildes y limpia espacios repetidos."""
+    # Pasa a minúsculas, saca tildes y limpia espacios repetidos.
     sin_tildes = (texto or "").strip().translate(_TABLA_TILDES).lower()
     return " ".join(sin_tildes.split())
 
@@ -16,7 +16,7 @@ def _nombre_mas_usado(variantes):
 
 
 def listar_ciudades_usuario(historial, username):
-    """Devuelve las ciudades únicas consultadas por un usuario."""
+    # Devuelve las ciudades únicas consultadas por un usuario.
     usuario_obj = username.strip().lower()
     por_clave = {}
 
@@ -32,7 +32,7 @@ def listar_ciudades_usuario(historial, username):
 
 
 def filtrar_historial_personal(historial, username, ciudad):
-    """Filtra consultas por usuario y ciudad y las ordena por fecha."""
+    # Filtra consultas por usuario y ciudad y las ordena por fecha.
     usuario_obj = username.strip().lower()
     ciudad_obj = normalizar_texto(ciudad)
     if not usuario_obj or not ciudad_obj:
@@ -48,7 +48,7 @@ def filtrar_historial_personal(historial, username, ciudad):
 
 
 def calcular_estadisticas_globales(historial):
-    """Calcula métricas globales, ranking por ciudad y distribución de condiciones."""
+    # Calcula métricas globales, ranking por ciudad y distribución de condiciones.
     if not historial:
         return {
             "total_consultas": 0,

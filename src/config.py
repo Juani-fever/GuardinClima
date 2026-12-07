@@ -1,4 +1,4 @@
-"""Configuración general del proyecto y lectura de variables de entorno."""
+# Configuración general del proyecto y lectura de variables de entorno.
 
 import os
 from pathlib import Path
@@ -11,7 +11,7 @@ load_dotenv(dotenv_path=BASE_DIR / ".env", override=False)
 USUARIOS_CSV = BASE_DIR / "usuarios_simulados.csv"
 HISTORIAL_CSV = BASE_DIR / "historial_global.csv"
 
-APP_NOMBRE = "GuardianClima ITBA"
+APP_NOMBRE = "GuardianClima"
 NOMBRE_GRUPO = "Equipo GuardianClima"
 INTEGRANTES = [
     "Cossutta Meyer Ezequiel",
@@ -33,7 +33,7 @@ GEMINI_MODELOS_RESPALDO = [
 
 MAX_INTENTOS_LOGIN = 3
 
-_TEXTOS_EJEMPLO = ("tu_api_key", "tu_clave", "your_api_key", "placeholder", "example")
+_TEXTOS_EJEMPLO = ("tu_api_key", "tu_clave", "tu_key", "ejemplo")
 
 
 def _limpiar_clave(valor):

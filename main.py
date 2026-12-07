@@ -1,4 +1,4 @@
-"""Programa principal de consola GuardianClima ITBA."""
+# Programa principal de consola GuardianClima.
 
 from src.ai_advisor import obtener_consejo_vestimenta
 from src.analytics import (

@@ -1,1 +1,1 @@
-"""Paquete principal de la aplicación de consola GuardianClima ITBA."""
+# Paquete principal de la aplicación de consola GuardianClima.

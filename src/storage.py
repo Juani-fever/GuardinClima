@@ -1,4 +1,4 @@
-"""Lectura y escritura de usuarios e historial climático en archivos CSV."""
+# Lectura y escritura de usuarios e historial climático en archivos CSV.
 
 import csv
 
@@ -18,7 +18,7 @@ COLUMNAS_HISTORIAL = [
 
 
 def asegurar_archivo_csv(ruta, columnas):
-    """Crea el archivo CSV con su cabecera si todavía no existe o está vacío."""
+    # Crea el archivo CSV con su cabecera si todavía no existe o está vacío.
     try:
         ruta.parent.mkdir(parents=True, exist_ok=True)
         if not ruta.exists() or ruta.stat().st_size == 0:
@@ -35,7 +35,7 @@ def asegurar_archivo_csv(ruta, columnas):
 
 
 def leer_usuarios(ruta=USUARIOS_CSV):
-    """Devuelve la lista de usuarios guardados en usuarios_simulados.csv."""
+    # Devuelve la lista de usuarios guardados en usuarios_simulados.csv.
     ok, _ = asegurar_archivo_csv(ruta, COLUMNAS_USUARIOS)
     if not ok:
         return []
@@ -54,7 +54,7 @@ def leer_usuarios(ruta=USUARIOS_CSV):
 
 
 def usuario_existe(username, ruta=USUARIOS_CSV):
-    """Devuelve True si el nombre de usuario ya está registrado (sin distinguir mayúsculas)."""
+    # Devuelve True si el nombre de usuario ya está registrado (sin distinguir mayúsculas).
     objetivo = username.strip().lower()
     if not objetivo:
         return False
@@ -62,7 +62,7 @@ def usuario_existe(username, ruta=USUARIOS_CSV):
 
 
 def registrar_usuario(username, password_simulada, ruta=USUARIOS_CSV):
-    """Guarda un usuario nuevo en usuarios_simulados.csv."""
+    # Guarda un usuario nuevo en usuarios_simulados.csv.
     ok, err = asegurar_archivo_csv(ruta, COLUMNAS_USUARIOS)
     if not ok:
         return False, err
@@ -85,7 +85,7 @@ def registrar_usuario(username, password_simulada, ruta=USUARIOS_CSV):
 
 
 def autenticar_usuario(username, password, ruta=USUARIOS_CSV):
-    """Verifica credenciales contra usuarios_simulados.csv."""
+    # Verifica credenciales contra usuarios_simulados.csv.
     objetivo = username.strip().lower()
     if not objetivo or not password:
         return False, None
@@ -99,7 +99,7 @@ def autenticar_usuario(username, password, ruta=USUARIOS_CSV):
 
 
 def guardar_consulta_clima(consulta, ruta=HISTORIAL_CSV):
-    """Agrega una consulta climática al final de historial_global.csv."""
+    # Agrega una consulta climática al final de historial_global.csv.
     ok, err = asegurar_archivo_csv(ruta, COLUMNAS_HISTORIAL)
     if not ok:
         return False, err
@@ -134,7 +134,7 @@ def _limpiar_escape_csv(texto):
 
 
 def leer_historial(ruta=HISTORIAL_CSV):
-    """Lee historial_global.csv convirtiendo los campos numéricos y saltando filas rotas."""
+    # Lee historial_global.csv convirtiendo los campos numéricos y saltando filas rotas.
     ok, _ = asegurar_archivo_csv(ruta, COLUMNAS_HISTORIAL)
     if not ok:
         return []

@@ -1,10 +1,9 @@
-"""Funciones de entrada/salida y presentación en consola."""
+# Funciones de entrada/salida y presentación en consola.
 
 import sys
 
 from src.config import (
     APP_NOMBRE,
-    HISTORIAL_CSV,
     INTEGRANTES,
     NOMBRE_GRUPO,
     USUARIOS_CSV,
@@ -18,7 +17,7 @@ try:
     colorama_init(autoreset=True)
 except Exception:
     class _SinColor:
-        CYAN = GREEN = RED = YELLOW = WHITE = ""
+        CYAN = GREEN = RED = YELLOW = ""
         BRIGHT = RESET_ALL = ""
 
     Fore = _SinColor()
@@ -26,7 +25,7 @@ except Exception:
 
 
 def configurar_consola():
-    """Configura UTF-8 en stdout/stderr cuando la terminal lo permite."""
+    # Configura UTF-8 en stdout/stderr cuando la terminal lo permite.
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
         if callable(reconfigure):
@@ -65,7 +64,7 @@ def pausar():
 
 
 def pedir_texto(etiqueta, quitar_espacios=True):
-    """Pide un texto por consola evitando que se envíe vacío."""
+    # Pide un texto por consola evitando que se envíe vacío.
     while True:
         valor = input(f"{etiqueta}: ")
         if quitar_espacios:
@@ -76,7 +75,7 @@ def pedir_texto(etiqueta, quitar_espacios=True):
 
 
 def pedir_opcion(opciones_validas, etiqueta="Elegí una opción"):
-    """Pide una opción válida dentro de la lista indicada."""
+    # Pide una opción válida dentro de la lista indicada.
     validas = {op.strip() for op in opciones_validas}
     while True:
         eleccion = input(f"\n{etiqueta} ({'/'.join(opciones_validas)}): ").strip()
@@ -86,7 +85,7 @@ def pedir_opcion(opciones_validas, etiqueta="Elegí una opción"):
 
 
 def mostrar_clima(datos):
-    """Muestra los datos actuales del clima de una ciudad."""
+    # Muestra los datos actuales del clima de una ciudad.
     ciudad = datos.get("ciudad", "-")
     pais = datos.get("pais", "")
     titulo = f"{ciudad}, {pais}" if pais else ciudad
@@ -102,7 +101,7 @@ def mostrar_clima(datos):
 
 
 def mostrar_historial(registros, ciudad):
-    """Imprime las consultas guardadas del usuario para una ciudad."""
+    # Imprime las consultas guardadas del usuario para una ciudad.
     imprimir_titulo(f"Historial personal - {ciudad}")
     if not registros:
         print("No se encontraron consultas tuyas para esa ciudad.")
@@ -121,7 +120,7 @@ def mostrar_historial(registros, ciudad):
 
 
 def mostrar_estadisticas(stats, ruta_csv):
-    """Muestra las estadísticas globales calculadas a partir de historial_global.csv."""
+    # Muestra las estadísticas globales calculadas a partir de historial_global.csv.
     imprimir_titulo("Estadísticas globales de uso")
     if stats["total_consultas"] == 0:
         print("Todavía no hay consultas registradas en historial_global.csv.")
@@ -151,7 +150,7 @@ def mostrar_estadisticas(stats, ruta_csv):
 
 
 def mostrar_consejo_ia(datos_clima, consejo):
-    """Muestra en pantalla el consejo de vestimenta generado por Gemini."""
+    # Muestra en pantalla el consejo de vestimenta generado por Gemini.
     ciudad = datos_clima.get("ciudad") or datos_clima.get("Ciudad") or "-"
     temp = datos_clima.get("temperatura_c")
     if temp is None:
@@ -163,12 +162,12 @@ def mostrar_consejo_ia(datos_clima, consejo):
 
 
 def mostrar_acerca_de():
-    """Explica el uso, funcionamiento interno, hashing real y equipo del proyecto."""
+    # Explica el uso, funcionamiento interno, hashing real y equipo del proyecto.
     apis = estado_configuracion_apis()
     demo = ejemplo_hash_con_sal("MiClaveSegura!2026")
 
     imprimir_titulo(f"Acerca de {APP_NOMBRE}")
-    print("GuardianClima ITBA es una aplicación de consola en Python para consultar")
+    print(f"{APP_NOMBRE} es una aplicación de consola en Python para consultar")
     print("el clima, validar contraseñas seguras, analizar el historial de uso y")
     print("obtener consejos de vestimenta con IA.\n")
 

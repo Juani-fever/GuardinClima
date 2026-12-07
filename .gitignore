@@ -1,4 +1,4 @@
-# Secretos y variables de entorno (NUNCA subir a Git ni entregar)
+# Secretos y variables de entorno
 .env
 .env.local
 .env.*.local
